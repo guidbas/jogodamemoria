@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Memória - Animais</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .score-board {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 500px;
+        }
+
+        .card {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        .card.flipped {
+            background: linear-gradient(145deg, #4facfe, #00f2fe);
+            transform: scale(1.05) rotateY(10deg);
+        }
+
+        .card.matched {
+            background: linear-gradient(145deg, #a8edea, #fed6e3);
+            transform: scale(0.95) rotate(5deg);
+            cursor: default;
+            animation: matchPulse 0.6s ease-in-out;
+        }
+
+        @keyframes matchPulse {
+            0% { transform: scale(0.95) rotate(5deg); }
+            50% { transform: scale(1.1) rotate(-2deg); }
+            100% { transform: scale(0.95) rotate(5deg); }
+        }
+
+        .card-content {
+            font-size: 2.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card.flipped .card-content,
+        .card.matched .card-content {
+            opacity: 1;
+        }
+
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #666;
+            transition: opacity 0.3s ease;
+        }
+
+        .card.flipped .card-back,
+        .card.matched .card-back {
+            opacity: 0;
+        }
+
+        .controls {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .btn {
+            background: linear-gradient(145deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        .victory-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(145deg, #ffeaa7, #fdcb6e);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 1000;
+        }
+
+        .victory-message h2 {
+            color: #2d3436;
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+
+        .victory-message p {
+            color: #636e72;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .game-board {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+            
+            .card {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .card-content {
+                font-size: 2rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎮 Jogo da Memória - Animais 🐾</h1>
+        <div class="score-board">
+            <div>⏱️ Tempo: <span id="timer">00:00</span></div>
+            <div>🔄 Tentativas: <span id="moves">0</span></div>
+            <div>⭐ Pares: <span id="matches">0/8</span></div>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <div class="game-board" id="gameBoard">
+            <!-- Cards serão geradas pelo JavaScript -->
+        </div>
+        
+        <div class="controls">
+            <button class="btn" onclick="resetGame()">🔄 Novo Jogo</button>
+        </div>
+    </div>
+
+    <div class="victory-message" id="victoryMessage">
+        <h2>🎉 Parabéns! 🎉</h2>
+        <p>Você completou o jogo!</p>
+        <p>Tempo: <span id="finalTime"></span></p>
+        <p>Tentativas: <span id="finalMoves"></span></p>
+        <button class="btn" onclick="resetGame()">Jogar Novamente</button>
+    </div>
+
+    <script>
+        // Animais do jogo (emojis)
+        const animals = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼'];
+        
+        let gameState = {
+            cards: [],
+            flippedCards: [],
+            matchedPairs: 0,
+            moves: 0,
+            startTime: null,
+            timer: null,
+            gameActive: false
+        };
+
+        function createCards() {
+            // Duplica os animais para criar pares
+            const cardPairs = [...animals, ...animals];
+            
+            // Embaralha as cartas
+            for (let i = cardPairs.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cardPairs[i], cardPairs[j]] = [cardPairs[j], cardPairs[i]];
+            }
+            
+            return cardPairs.map((animal, index) => ({
+                id: index,
+                animal: animal,
+                isFlipped: false,
+                isMatched: false
+            }));
+        }
+
+        function renderBoard() {
+            const gameBoard = document.getElementById('gameBoard');
+            gameBoard.innerHTML = '';
+            
+            gameState.cards.forEach(card => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'card';
+                cardElement.dataset.cardId = card.id;
+                
+                if (card.isFlipped) cardElement.classList.add('flipped');
+                if (card.isMatched) cardElement.classList.add('matched');
+                
+                cardElement.innerHTML = `
+                    <div class="card-back">❓</div>
+                    <div class="card-content">${card.animal}</div>
+                `;
+                
+                cardElement.addEventListener('click', () => flipCard(card.id));
+                gameBoard.appendChild(cardElement);
+            });
+        }
+
+        function flipCard(cardId) {
+            const card = gameState.cards[cardId];
+            
+            // Não permite virar carta já virada ou já combinada
+            if (card.isFlipped || card.isMatched || gameState.flippedCards.length >= 2) {
+                return;
+            }
+            
+            // Inicia o timer no primeiro movimento
+            if (!gameState.startTime) {
+                startTimer();
+            }
+            
+            // Vira a carta
+            card.isFlipped = true;
+            gameState.flippedCards.push(card);
+            
+            renderBoard();
+            
+            // Verifica se duas cartas foram viradas
+            if (gameState.flippedCards.length === 2) {
+                gameState.moves++;
+                updateMoves();
+                
+                // Bloqueia temporariamente novas jogadas
+                gameState.gameActive = false;
+                
+                setTimeout(() => {
+                    checkMatch();
+                    gameState.gameActive = true;
+                }, 800);
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = gameState.flippedCards;
+            
+            if (card1.animal === card2.animal) {
+                // É um par!
+                card1.isMatched = true;
+                card2.isMatched = true;
+                gameState.matchedPairs++;
+                updateMatches();
+                
+                // Verifica se o jogo terminou
+                if (gameState.matchedPairs === animals.length) {
+                    endGame();
+                }
+            } else {
+                // Não é um par, vira as cartas de volta
+                card1.isFlipped = false;
+                card2.isFlipped = false;
+            }
+            
+            gameState.flippedCards = [];
+            renderBoard();
+        }
+
+        function startTimer() {
+            gameState.startTime = Date.now();
+            gameState.gameActive = true;
+            
+            gameState.timer = setInterval(() => {
+                const elapsed = Date.now() - gameState.startTime;
+                const minutes = Math.floor(elapsed / 60000);
+                const seconds = Math.floor((elapsed % 60000) / 1000);
+                
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function updateMoves() {
+            document.getElementById('moves').textContent = gameState.moves;
+        }
+
+        function updateMatches() {
+            document.getElementById('matches').textContent = `${gameState.matchedPairs}/${animals.length}`;
+        }
+
+        function endGame() {
+            gameState.gameActive = false;
+            clearInterval(gameState.timer);
+            
+            const finalTime = document.getElementById('timer').textContent;
+            document.getElementById('finalTime').textContent = finalTime;
+            document.getElementById('finalMoves').textContent = gameState.moves;
+            
+            setTimeout(() => {
+                document.getElementById('victoryMessage').style.display = 'block';
+            }, 500);
+        }
+
+        function resetGame() {
+            // Para o timer se estiver rodando
+            if (gameState.timer) {
+                clearInterval(gameState.timer);
+            }
+            
+            // Reseta o estado do jogo
+            gameState = {
+                cards: createCards(),
+                flippedCards: [],
+                matchedPairs: 0,
+                moves: 0,
+                startTime: null,
+                timer: null,
+                gameActive: true
+            };
+            
+            // Atualiza a interface
+            document.getElementById('timer').textContent = '00:00';
+            document.getElementById('moves').textContent = '0';
+            document.getElementById('matches').textContent = '0/8';
+            document.getElementById('victoryMessage').style.display = 'none';
+            
+            renderBoard();
+        }
+
+        // Inicializa o jogo
+        resetGame();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d375b4f067ac6a6',t:'MTc3MjAyNDEyMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
